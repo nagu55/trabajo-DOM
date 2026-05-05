@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión Académica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== VARIABLES Y RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0d0d;
+      --surface:  #161616;
+      --border:   #2a2a2a;
+      --accent:   #c8f135;
+      --accent2:  #ff6b35;
+      --text:     #e8e8e8;
+      --muted:    #666;
+      --danger:   #ff4040;
+      --approve:  #c8f135;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ===== ENCABEZADO ===== */
+    header {
+      max-width: 900px;
+      margin: 0 auto 2.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); font-family: 'Space Mono', monospace; font-size: .8rem; margin-top: .5rem; }
+
+    /* ===== LAYOUT PRINCIPAL ===== */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    /* ===== TARJETAS ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.5rem;
+    }
+    .card-title {
+      font-size: .65rem;
+      font-family: 'Space Mono', monospace;
+      color: var(--accent);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    /* ===== FORMULARIO ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: .75rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      margin-bottom: .4rem;
+      letter-spacing: .05em;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: .85rem;
+      padding: .6rem .8rem;
+      border-radius: 3px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: var(--accent); }
+    input::placeholder { color: var(--muted); }
+
+    /* ===== ERRORES ===== */
+    #errores {
+      font-family: 'Space Mono', monospace;
+      font-size: .78rem;
+      color: var(--danger);
+      min-height: 1.2rem;
+      margin-top: .8rem;
+    }
+    #errores p { margin-top: .25rem; }
+    #errores p::before { content: '✖ '; }
+
+    /* ===== BOTONES ===== */
+    .btn-row { display: flex; gap: .75rem; margin-top: 1.2rem; flex-wrap: wrap; }
+
+    button {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .82rem;
+      letter-spacing: .05em;
+      cursor: pointer;
+      border: none;
+      border-radius: 3px;
+      padding: .6rem 1.2rem;
+      transition: opacity .15s, transform .1s;
+    }
+    button:active { transform: scale(.97); }
+
+    .btn-primary   { background: var(--accent); color: #0d0d0d; }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+    .btn-danger    { background: transparent; border: 1px solid var(--danger); color: var(--danger); font-size: .72rem; padding: .3rem .7rem; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    /* ===== FILTROS Y ORDEN ===== */
+    .toolbar {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .toolbar button {
+      font-size: .72rem;
+      padding: .35rem .8rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 20px;
+    }
+    .toolbar button.active,
+    .toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ===== ESTADÍSTICAS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1rem;
+    }
+    .stat-label { font-size: .65rem; font-family: 'Space Mono', monospace; color: var(--muted); letter-spacing: .08em; }
+    .stat-value { font-size: 2rem; font-weight: 800; margin-top: .2rem; color: var(--accent); }
+    .stat-value.warn { color: var(--accent2); }
+
+    /* ===== LISTA DE ALUMNOS ===== */
+    #lista-alumnos { display: flex; flex-direction: column; gap: .7rem; }
+
+    .alumno-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1rem 1.2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .5rem;
+      align-items: start;
+      animation: fadeIn .3s ease;
+    }
+    .alumno-card.desaprobado { border-left: 3px solid var(--danger); }
+    .alumno-card.aprobado   { border-left: 3px solid var(--approve); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .alumno-nombre {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .3rem;
+    }
+    .alumno-meta {
+      font-family: 'Space Mono', monospace;
+      font-size: .72rem;
+      color: var(--muted);
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .alumno-notas { color: var(--text); }
+
+    .badge {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .08em;
+      padding: .2rem .5rem;
+      border-radius: 20px;
+      margin-left: .5rem;
+    }
+    .badge.aprobado   { background: rgba(200,241,53,.15); color: var(--approve); border: 1px solid rgba(200,241,53,.3); }
+    .badge.desaprobado{ background: rgba(255,64,64,.12);  color: var(--danger);  border: 1px solid rgba(255,64,64,.3); }
+
+    .alumno-promedio {
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: right;
+      line-height: 1;
+    }
+    .alumno-promedio.aprobado   { color: var(--approve); }
+    .alumno-promedio.desaprobado{ color: var(--danger); }
+
+    .alumno-actions { text-align: right; margin-top: .4rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: .8rem;
+    }
+    .empty-state span { display: block; font-size: 2.5rem; margin-bottom: .8rem; }
+
+    /* ===== MEJOR ALUMNO ===== */
+    #mejor-alumno-info {
+      font-family: 'Space Mono', monospace;
+      font-size: .82rem;
+    }
+    #mejor-alumno-info strong { color: var(--accent); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Gestión<br/><span>Académica</span></h1>
+    <p>// sistema de alumnos · JavaScript Vanilla · DOM</p>
+  </header>
+
+  <main>
+
+    <!-- SECCIÓN 1: FORMULARIO -->
+    <div class="card">
+      <div class="card-title">Agregar alumno</div>
+      <div class="form-grid">
+        <div>
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" placeholder="Ej: María García" />
+        </div>
+        <div>
+          <label for="edad">Edad</label>
+          <input type="number" id="edad" placeholder="Ej: 20" min="1" />
+        </div>
+        <div class="full">
+          <label for="notas">Notas (separadas por coma)</label>
+          <input type="text" id="notas" placeholder="Ej: 7, 8, 5, 9" />
+        </div>
+      </div>
+      <!-- Sección 3: errores en el DOM -->
+      <div id="errores"></div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-agregar">+ Agregar alumno</button>
+        <button class="btn-secondary" id="btn-limpiar">Limpiar</button>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 6: Estadísticas generales -->
+    <div class="card">
+      <div class="card-title">Estadísticas del curso</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total alumnos</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Promedio general</div>
+          <div class="stat-value" id="stat-promedio">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Aprobados</div>
+          <div class="stat-value" id="stat-aprobados">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Desaprobados</div>
+          <div class="stat-value warn" id="stat-desaprobados">0</div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;" id="mejor-alumno-info"></div>
+    </div>
+
+    <!-- SECCIÓN 6: Lista de alumnos -->
+    <div class="card">
+      <div class="card-title">Lista de alumnos</div>
+
+      <!-- Extras opcionales: filtros y orden -->
+      <div class="toolbar">
+        <button class="active" data-filtro="todos">Todos</button>
+        <button data-filtro="aprobados">Aprobados</button>
+        <button data-filtro="desaprobados">Desaprobados</button>
+        <button data-orden="promedio">↕ Ordenar por promedio</button>
+      </div>
+
+      <div id="lista-alumnos">
+        <div class="empty-state"><span>📋</span>Aún no hay alumnos cargados.</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
